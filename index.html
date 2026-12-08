@@ -1,0 +1,248 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitTrack</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0f1117;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 22px;
+  background: #171a23;
+  border-bottom: 1px solid #303442;
+}
+h1 { margin: 0; color: #818cf8; }
+h2 { margin-top: 0; }
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+button {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: #4f46e5; }
+.card {
+  background: #1b1e28;
+  border: 1px solid #303442;
+  padding: 20px;
+  border-radius: 14px;
+  margin-bottom: 16px;
+}
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  background: #101219;
+  border: 1px solid #353947;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+}
+.page { display: none; }
+.active { display: block; }
+.entry {
+  padding: 14px 0;
+  border-bottom: 1px solid #303442;
+  overflow-wrap: anywhere;
+}
+.muted { color: #9ca3af; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.number {
+  font-size: 32px;
+  font-weight: bold;
+  color: #818cf8;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FitTrack</h1>
+  <p class="muted">Your personal fitness dashboard</p>
+</header>
+
+<main>
+<nav>
+  <button onclick="showPage('home')">Dashboard</button>
+  <button onclick="showPage('gym')">Workouts</button>
+  <button onclick="showPage('nutrition')">Nutrition</button>
+  <button onclick="showPage('progress')">Progress</button>
+</nav>
+
+<section id="home" class="page active">
+  <h2>Dashboard</h2>
+  <div class="stats">
+    <div class="card">
+      <p>Workout entries</p>
+      <div class="number" id="workoutCount">0</div>
+    </div>
+    <div class="card">
+      <p>Exercises logged</p>
+      <div class="number" id="exerciseCount">0</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Welcome to FitTrack</h2>
+    <p>Log your workouts, meals and training progress in one place.</p>
+  </div>
+</section>
+
+<section id="gym" class="page">
+  <div class="card">
+    <h2>Log a workout</h2>
+    <form id="workoutForm">
+      <input id="exercise" placeholder="Exercise name" required>
+      <input id="sets" type="number" min="1" placeholder="Sets" required>
+      <input id="reps" type="number" min="1" placeholder="Reps" required>
+      <input id="weight" type="number" min="0" step="any" placeholder="Weight (lbs)" required>
+      <textarea id="workoutNotes" placeholder="Notes"></textarea>
+      <button type="submit">Save workout</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Workout history</h2>
+    <div id="workoutHistory"></div>
+  </div>
+</section>
+
+<section id="nutrition" class="page">
+  <div class="card">
+    <h2>Meal diary</h2>
+    <form id="mealForm">
+      <select id="mealType">
+        <option>Breakfast</option>
+        <option>Lunch</option>
+        <option>Dinner</option>
+        <option>Snack</option>
+      </select>
+      <input id="food" placeholder="Food or meal name" required>
+      <textarea id="mealNotes" placeholder="Ingredients or nutrition notes"></textarea>
+      <button type="submit">Save meal</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Meal history</h2>
+    <div id="mealHistory"></div>
+  </div>
+</section>
+
+<section id="progress" class="page">
+  <div class="card">
+    <h2>Exercise progress</h2>
+    <div id="progressHistory"></div>
+  </div>
+</section>
+</main>
+
+<script>
+function load(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
+}
+
+let workouts = load("workouts");
+let meals = load("meals");
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+  document.getElementById(id).classList.add("active");
+  render();
+}
+
+document.getElementById("workoutForm").onsubmit = function(e) {
+  e.preventDefault();
+  workouts.push({
+    exercise: document.getElementById("exercise").value.trim(),
+    sets: document.getElementById("sets").value,
+    reps: document.getElementById("reps").value,
+    weight: document.getElementById("weight").value,
+    notes: document.getElementById("workoutNotes").value,
+    date: new Date().toLocaleDateString()
+  });
+  localStorage.setItem("workouts", JSON.stringify(workouts));
+  this.reset();
+  render();
+};
+
+document.getElementById("mealForm").onsubmit = function(e) {
+  e.preventDefault();
+  meals.push({
+    type: document.getElementById("mealType").value,
+    food: document.getElementById("food").value,
+    notes: document.getElementById("mealNotes").value,
+    date: new Date().toLocaleDateString()
+  });
+  localStorage.setItem("meals", JSON.stringify(meals));
+  this.reset();
+  render();
+};
+
+function displayEntries(id, entries, formatter) {
+  const container = document.getElementById(id);
+  container.replaceChildren();
+
+  if (!entries.length) {
+    container.textContent = "No entries yet.";
+    return;
+  }
+
+  [...entries].reverse().forEach(item => {
+    const entry = document.createElement("div");
+    entry.className = "entry";
+    entry.textContent = formatter(item);
+    container.appendChild(entry);
+  });
+}
+
+function render() {
+  document.getElementById("workoutCount").textContent =
+    workouts.length;
+
+  document.getElementById("exerciseCount").textContent =
+    new Set(workouts.map(w => w.exercise.toLowerCase())).size;
+
+  displayEntries("workoutHistory", workouts, w =>
+    `${w.date} — ${w.exercise}: ${w.sets} sets × ${w.reps} reps, ${w.weight} lbs. ${w.notes}`
+  );
+
+  displayEntries("mealHistory", meals, m =>
+    `${m.date} — ${m.type}: ${m.food}. ${m.notes}`
+  );
+
+  displayEntries("progressHistory", workouts, w =>
+    `${w.exercise} — ${w.weight} lbs × ${w.reps} reps (${w.date})`
+  );
+}
+
+render();
+</script>
+</body>
+</html>
