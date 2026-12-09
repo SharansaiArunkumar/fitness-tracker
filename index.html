@@ -3,125 +3,297 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>FitTrack</title>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #101114;
+  --card: #1b1d23;
+  --border: #2c2f38;
+  --accent: #818cf8;
+  --muted: #9296a3;
+  --text: #f5f5f7;
+}
+
 body {
   margin: 0;
-  background: #0f1117;
-  color: #f1f5f9;
-  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
 }
+
 header {
-  padding: 22px;
-  background: #171a23;
-  border-bottom: 1px solid #303442;
-}
-h1 { margin: 0; color: #818cf8; }
-h2 { margin-top: 0; }
-main {
-  max-width: 900px;
+  max-width: 500px;
   margin: auto;
-  padding: 20px;
+  padding: 24px 20px 10px;
 }
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 24px;
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--accent);
 }
-button {
-  background: #6366f1;
-  color: white;
-  border: none;
-  padding: 12px 18px;
-  border-radius: 8px;
-  cursor: pointer;
+
+main {
+  max-width: 500px;
+  margin: auto;
+  padding: 12px 16px 110px;
 }
-button:hover { background: #4f46e5; }
+
+h1 {
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+p {
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .card {
-  background: #1b1e28;
-  border: 1px solid #303442;
-  padding: 20px;
-  border-radius: 14px;
-  margin-bottom: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 14px;
 }
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--accent);
+  color: #101114;
+  min-height: 44px;
+}
+
+.full {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.secondary {
+  background: #292c35;
+  color: white;
+}
+
 input, select, textarea {
   width: 100%;
-  padding: 12px;
-  margin: 6px 0;
-  background: #101219;
-  border: 1px solid #353947;
-  border-radius: 8px;
+  background: #121318;
+  border: 1px solid var(--border);
   color: white;
-  font: inherit;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 16px;
+  margin: 6px 0;
 }
-.page { display: none; }
-.active { display: block; }
-.entry {
-  padding: 14px 0;
-  border-bottom: 1px solid #303442;
-  overflow-wrap: anywhere;
+
+textarea {
+  resize: vertical;
+  min-height: 75px;
 }
-.muted { color: #9ca3af; }
-.stats {
+
+label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+
 .number {
-  font-size: 32px;
-  font-weight: bold;
-  color: #818cf8;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  background: #191b20;
+  border-top: 1px solid var(--border);
+  padding: 8px 4px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+
+nav button {
+  flex: 1;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  padding: 8px 2px;
+}
+
+nav button.selected {
+  color: var(--accent);
+}
+
+.nav-icon {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 5px;
+}
+
+.entry {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.entry:last-child {
+  border-bottom: 0;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.entry-actions button {
+  font-size: 12px;
+  padding: 8px 12px;
+  min-height: 36px;
+}
+
+.delete {
+  background: #38232a;
+  color: #fca5a5;
+}
+
+#reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+#productImage {
+  max-width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+[hidden] {
+  display: none !important;
 }
 </style>
 </head>
+
 <body>
 
 <header>
-  <h1>FitTrack</h1>
-  <p class="muted">Your personal fitness dashboard</p>
+  <div class="logo">FitTrack.</div>
+  <p class="muted" id="today"></p>
 </header>
 
 <main>
-<nav>
-  <button onclick="showPage('home')">Dashboard</button>
-  <button onclick="showPage('gym')">Workouts</button>
-  <button onclick="showPage('nutrition')">Nutrition</button>
-  <button onclick="showPage('progress')">Progress</button>
-</nav>
 
 <section id="home" class="page active">
-  <h2>Dashboard</h2>
-  <div class="stats">
+  <h1>Dashboard</h1>
+
+  <div class="grid">
     <div class="card">
-      <p>Workout entries</p>
+      <div class="muted">Workout entries</div>
       <div class="number" id="workoutCount">0</div>
     </div>
+
     <div class="card">
-      <p>Exercises logged</p>
+      <div class="muted">Exercises</div>
       <div class="number" id="exerciseCount">0</div>
     </div>
   </div>
+
   <div class="card">
-    <h2>Welcome to FitTrack</h2>
-    <p>Log your workouts, meals and training progress in one place.</p>
+    <h2>Training</h2>
+    <p class="muted">Record exercises and review your training history.</p>
+    <button class="full" onclick="showPage('gym')">
+      Log workout
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>Nutrition</h2>
+    <p class="muted">Look up food products and save meals.</p>
+    <button class="full" onclick="showPage('nutrition')">
+      Open food diary
+    </button>
   </div>
 </section>
 
 <section id="gym" class="page">
+  <h1>Workouts</h1>
+
   <div class="card">
-    <h2>Log a workout</h2>
+    <h2>Log exercise</h2>
+
     <form id="workoutForm">
-      <input id="exercise" placeholder="Exercise name" required>
-      <input id="sets" type="number" min="1" placeholder="Sets" required>
-      <input id="reps" type="number" min="1" placeholder="Reps" required>
-      <input id="weight" type="number" min="0" step="any" placeholder="Weight (lbs)" required>
-      <textarea id="workoutNotes" placeholder="Notes"></textarea>
-      <button type="submit">Save workout</button>
+      <label>Exercise</label>
+      <input id="exercise" placeholder="Bench press" required>
+
+      <div class="grid">
+        <div>
+          <label>Sets</label>
+          <input id="sets" type="number" min="1" required>
+        </div>
+        <div>
+          <label>Reps</label>
+          <input id="reps" type="number" min="1" required>
+        </div>
+      </div>
+
+      <label>Weight (lbs)</label>
+      <input id="weight" type="number" min="0" step="any" required>
+
+      <label>Notes</label>
+      <textarea id="workoutNotes" placeholder="How did the exercise feel?"></textarea>
+
+      <button class="full" type="submit">Save exercise</button>
     </form>
   </div>
+
   <div class="card">
     <h2>Workout history</h2>
     <div id="workoutHistory"></div>
@@ -129,20 +301,65 @@ input, select, textarea {
 </section>
 
 <section id="nutrition" class="page">
+  <h1>Nutrition</h1>
+
   <div class="card">
-    <h2>Meal diary</h2>
+    <h2>Find food</h2>
+
+    <button class="full" onclick="startScanner()">
+      Scan barcode
+    </button>
+
+    <div id="scannerArea" hidden>
+      <div id="reader"></div>
+      <button class="full secondary" onclick="stopScanner()">
+        Close camera
+      </button>
+    </div>
+
+    <label>Or enter barcode manually</label>
+
+    <input id="barcode" inputmode="numeric"
+           placeholder="Enter barcode number">
+
+    <button class="full secondary" onclick="lookupFood()">
+      Find product
+    </button>
+
+    <p id="foodStatus" class="muted" role="status"></p>
+
+    <div id="productResult" hidden>
+      <h2 id="productName"></h2>
+      <img id="productImage" alt="Food packaging" hidden>
+      <p id="productInfo"></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Log meal</h2>
+
     <form id="mealForm">
+      <label>Meal</label>
+
       <select id="mealType">
         <option>Breakfast</option>
         <option>Lunch</option>
         <option>Dinner</option>
         <option>Snack</option>
       </select>
-      <input id="food" placeholder="Food or meal name" required>
-      <textarea id="mealNotes" placeholder="Ingredients or nutrition notes"></textarea>
-      <button type="submit">Save meal</button>
+
+      <label>Food name</label>
+      <input id="food" placeholder="Food or meal" required>
+
+      <label>Ingredients or notes</label>
+      <textarea id="mealNotes"></textarea>
+
+      <button class="full" type="submit">
+        Save meal
+      </button>
     </form>
   </div>
+
   <div class="card">
     <h2>Meal history</h2>
     <div id="mealHistory"></div>
@@ -150,14 +367,45 @@ input, select, textarea {
 </section>
 
 <section id="progress" class="page">
+  <h1>Progress</h1>
+
   <div class="card">
-    <h2>Exercise progress</h2>
+    <h2>Exercise history</h2>
+    <label>Select exercise</label>
+    <select id="exerciseFilter" onchange="renderProgress()">
+      <option value="">All exercises</option>
+    </select>
     <div id="progressHistory"></div>
   </div>
 </section>
+
 </main>
 
+<nav>
+  <button id="nav-home" class="selected" onclick="showPage('home')">
+    <span class="nav-icon">⌂</span>
+    Home
+  </button>
+
+  <button id="nav-gym" onclick="showPage('gym')">
+    <span class="nav-icon">🏋</span>
+    Workouts
+  </button>
+
+  <button id="nav-nutrition" onclick="showPage('nutrition')">
+    <span class="nav-icon">🍴</span>
+    Nutrition
+  </button>
+
+  <button id="nav-progress" onclick="showPage('progress')">
+    <span class="nav-icon">▥</span>
+    Progress
+  </button>
+</nav>
+
 <script>
+const $ = id => document.getElementById(id);
+
 function load(key) {
   try {
     return JSON.parse(localStorage.getItem(key)) || [];
@@ -169,44 +417,144 @@ function load(key) {
 let workouts = load("workouts");
 let meals = load("meals");
 
+let scanner = null;
+let scannerStarting = false;
+let editWorkout = null;
+let editMeal = null;
+
+$("today").textContent = new Date().toLocaleDateString(
+  undefined,
+  {
+    weekday: "long",
+    month: "long",
+    day: "numeric"
+  }
+);
+
+function save() {
+  try {
+    localStorage.setItem("workouts", JSON.stringify(workouts));
+    localStorage.setItem("meals", JSON.stringify(meals));
+  } catch {
+    alert("Your browser could not save the entries.");
+  }
+}
+
 function showPage(id) {
-  document.querySelectorAll(".page").forEach(page => {
-    page.classList.remove("active");
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("active");
   });
-  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(b => {
+    b.classList.remove("selected");
+  });
+
+  $(id).classList.add("active");
+  $("nav-" + id).classList.add("selected");
+
+  if (id !== "nutrition") stopScanner();
+
+  window.scrollTo(0, 0);
   render();
 }
 
-document.getElementById("workoutForm").onsubmit = function(e) {
+$("workoutForm").onsubmit = function(e) {
   e.preventDefault();
-  workouts.push({
-    exercise: document.getElementById("exercise").value.trim(),
-    sets: document.getElementById("sets").value,
-    reps: document.getElementById("reps").value,
-    weight: document.getElementById("weight").value,
-    notes: document.getElementById("workoutNotes").value,
-    date: new Date().toLocaleDateString()
-  });
-  localStorage.setItem("workouts", JSON.stringify(workouts));
+
+  const entry = {
+    exercise: $("exercise").value.trim(),
+    sets: $("sets").value,
+    reps: $("reps").value,
+    weight: $("weight").value,
+    notes: $("workoutNotes").value,
+    date: editWorkout === null
+      ? new Date().toLocaleDateString()
+      : workouts[editWorkout].date
+  };
+
+  if (!entry.exercise) return;
+
+  if (editWorkout === null) {
+    workouts.push(entry);
+  } else {
+    workouts[editWorkout] = entry;
+  }
+
+  editWorkout = null;
+  save();
   this.reset();
   render();
 };
 
-document.getElementById("mealForm").onsubmit = function(e) {
+$("mealForm").onsubmit = function(e) {
   e.preventDefault();
-  meals.push({
-    type: document.getElementById("mealType").value,
-    food: document.getElementById("food").value,
-    notes: document.getElementById("mealNotes").value,
-    date: new Date().toLocaleDateString()
-  });
-  localStorage.setItem("meals", JSON.stringify(meals));
+
+  const entry = {
+    type: $("mealType").value,
+    food: $("food").value.trim(),
+    notes: $("mealNotes").value,
+    date: editMeal === null
+      ? new Date().toLocaleDateString()
+      : meals[editMeal].date
+  };
+
+  if (!entry.food) return;
+
+  if (editMeal === null) {
+    meals.push(entry);
+  } else {
+    meals[editMeal] = entry;
+  }
+
+  editMeal = null;
+  save();
   this.reset();
   render();
 };
 
-function displayEntries(id, entries, formatter) {
-  const container = document.getElementById(id);
+function editEntry(type, index) {
+  if (type === "workout") {
+    const w = workouts[index];
+    editWorkout = index;
+
+    $("exercise").value = w.exercise;
+    $("sets").value = w.sets;
+    $("reps").value = w.reps;
+    $("weight").value = w.weight;
+    $("workoutNotes").value = w.notes || "";
+
+    showPage("gym");
+  } else {
+    const m = meals[index];
+    editMeal = index;
+
+    $("mealType").value = m.type;
+    $("food").value = m.food;
+    $("mealNotes").value = m.notes || "";
+
+    showPage("nutrition");
+  }
+}
+
+function deleteEntry(type, index) {
+  if (!confirm("Delete this entry?")) return;
+
+  if (type === "workout") {
+    workouts.splice(index, 1);
+    editWorkout = null;
+    $("workoutForm").reset();
+  } else {
+    meals.splice(index, 1);
+    editMeal = null;
+    $("mealForm").reset();
+  }
+
+  save();
+  render();
+}
+
+function displayEntries(id, entries, formatter, type) {
+  const container = $(id);
   container.replaceChildren();
 
   if (!entries.length) {
@@ -214,35 +562,240 @@ function displayEntries(id, entries, formatter) {
     return;
   }
 
-  [...entries].reverse().forEach(item => {
+  for (let i = entries.length - 1; i >= 0; i--) {
     const entry = document.createElement("div");
     entry.className = "entry";
-    entry.textContent = formatter(item);
+
+    const description = document.createElement("div");
+    description.textContent = formatter(entries[i]);
+    entry.appendChild(description);
+
+    if (type) {
+      const actions = document.createElement("div");
+      actions.className = "entry-actions";
+
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+      edit.className = "secondary";
+      edit.onclick = () => editEntry(type, i);
+
+      const remove = document.createElement("button");
+      remove.textContent = "Delete";
+      remove.className = "delete";
+      remove.onclick = () => deleteEntry(type, i);
+
+      actions.append(edit, remove);
+      entry.appendChild(actions);
+    }
+
     container.appendChild(entry);
-  });
+  }
+}
+
+function renderProgress() {
+  const selected = $("exerciseFilter").value;
+
+  const filtered = workouts.filter(w =>
+    !selected || w.exercise === selected
+  );
+
+  displayEntries("progressHistory", filtered, w =>
+    `${w.date} — ${w.exercise}: ${w.weight} lbs × ${w.reps} reps`
+  );
 }
 
 function render() {
-  document.getElementById("workoutCount").textContent =
-    workouts.length;
+  $("workoutCount").textContent = workouts.length;
 
-  document.getElementById("exerciseCount").textContent =
-    new Set(workouts.map(w => w.exercise.toLowerCase())).size;
+  const exercises = [...new Set(
+    workouts.map(w => w.exercise)
+  )];
+
+  $("exerciseCount").textContent = exercises.length;
 
   displayEntries("workoutHistory", workouts, w =>
-    `${w.date} — ${w.exercise}: ${w.sets} sets × ${w.reps} reps, ${w.weight} lbs. ${w.notes}`
+    `${w.date} — ${w.exercise}: ${w.sets} sets × ${w.reps} reps, ${w.weight} lbs. ${w.notes || ""}`,
+    "workout"
   );
 
   displayEntries("mealHistory", meals, m =>
-    `${m.date} — ${m.type}: ${m.food}. ${m.notes}`
+    `${m.date} — ${m.type}: ${m.food}. ${m.notes || ""}`,
+    "meal"
   );
 
-  displayEntries("progressHistory", workouts, w =>
-    `${w.exercise} — ${w.weight} lbs × ${w.reps} reps (${w.date})`
-  );
+  const filter = $("exerciseFilter");
+  const previous = filter.value;
+
+  filter.replaceChildren(new Option("All exercises", ""));
+
+  exercises.forEach(name => {
+    filter.add(new Option(name, name));
+  });
+
+  if (exercises.includes(previous)) {
+    filter.value = previous;
+  }
+
+  renderProgress();
+}
+
+async function startScanner() {
+  if (scanner || scannerStarting) return;
+
+  if (typeof Html5Qrcode === "undefined") {
+    $("foodStatus").textContent =
+      "Scanner unavailable. Enter the barcode manually.";
+    return;
+  }
+
+  scannerStarting = true;
+  $("scannerArea").hidden = false;
+  $("foodStatus").textContent = "Starting camera...";
+
+  try {
+    scanner = new Html5Qrcode("reader", {
+      formatsToSupport: [
+        Html5QrcodeSupportedFormats.EAN_13,
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E
+      ]
+    });
+
+    let detected = false;
+
+    await scanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: (width, height) => ({
+          width: Math.floor(width * 0.85),
+          height: Math.floor(height * 0.4)
+        })
+      },
+      async decodedText => {
+        if (detected) return;
+        detected = true;
+
+        $("barcode").value = decodedText;
+        await stopScanner();
+        await lookupFood();
+      },
+      () => {}
+    );
+
+    $("foodStatus").textContent = "Point camera at the barcode.";
+
+    if (!$("nutrition").classList.contains("active")) {
+      scannerStarting = false;
+      await stopScanner();
+    }
+
+  } catch (error) {
+    if (scanner) {
+      try { scanner.clear(); } catch {}
+    }
+
+    scanner = null;
+    $("scannerArea").hidden = true;
+    $("foodStatus").textContent =
+      "Camera unavailable. Check permissions or enter the barcode manually.";
+  } finally {
+    scannerStarting = false;
+  }
+}
+
+async function stopScanner() {
+  if (scannerStarting) return;
+
+  const current = scanner;
+  scanner = null;
+
+  if (current) {
+    try {
+      await current.stop();
+    } catch {}
+
+    try {
+      current.clear();
+    } catch {}
+  }
+
+  $("scannerArea").hidden = true;
+}
+
+async function lookupFood() {
+  const barcode = $("barcode").value.trim();
+
+  if (!/^\d{8,14}$/.test(barcode)) {
+    $("foodStatus").textContent = "Enter a valid barcode.";
+    return;
+  }
+
+  $("productResult").hidden = true;
+  $("foodStatus").textContent = "Searching food database...";
+
+  try {
+    const response = await fetch(
+      "https://world.openfoodfacts.org/api/v2/product/" +
+      encodeURIComponent(barcode) +
+      ".json?fields=product_name,brands,image_front_small_url,ingredients_text,allergens"
+    );
+
+    if (!response.ok) throw new Error("Lookup failed");
+
+    const data = await response.json();
+
+    if (data.status !== 1 || !data.product) {
+      $("foodStatus").textContent =
+        "Product not found. You can enter it manually.";
+      return;
+    }
+
+    const product = data.product;
+    const name = product.product_name || "Unknown product";
+
+    $("productName").textContent = name;
+    $("food").value = name;
+
+    const details = [
+      product.brands ? "Brand: " + product.brands : "",
+      product.ingredients_text
+        ? "Ingredients: " + product.ingredients_text : "",
+      product.allergens
+        ? "Listed allergens: " + product.allergens : ""
+    ].filter(Boolean).join("\n");
+
+    $("productInfo").textContent = details ||
+      "Additional product information unavailable.";
+
+    $("productInfo").style.whiteSpace = "pre-line";
+
+    $("productImage").hidden = true;
+
+    if (product.image_front_small_url) {
+      try {
+        const url = new URL(product.image_front_small_url);
+
+        if (url.protocol === "https:") {
+          $("productImage").src = url.href;
+          $("productImage").hidden = false;
+        }
+      } catch {}
+    }
+
+    $("productResult").hidden = false;
+    $("foodStatus").textContent =
+      "Product found via Open Food Facts. Check the packaging to confirm details.";
+
+  } catch {
+    $("foodStatus").textContent =
+      "Food lookup failed. Try again or enter the food manually.";
+  }
 }
 
 render();
 </script>
+
 </body>
 </html>
