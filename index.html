@@ -38,7 +38,7 @@ header {
 }
 
 .logo {
-  font-size: 25px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: -1px;
   color: var(--accent);
@@ -47,7 +47,7 @@ header {
 main {
   max-width: 500px;
   margin: auto;
-  padding: 12px 16px 110px;
+  padding: 12px 16px 120px;
 }
 
 h1 {
@@ -208,12 +208,47 @@ nav button.selected {
   border-radius: 12px;
 }
 
-#productImage {
-  max-width: 100%;
-  max-height: 150px;
+.product-image {
+  width: 80px;
+  height: 80px;
   object-fit: contain;
-  border-radius: 12px;
-  margin-top: 10px;
+  background: #121318;
+  border-radius: 10px;
+}
+
+.product-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-row h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.product-row p {
+  margin: 0;
+}
+
+.nutrition-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+details {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 8px 0;
 }
 
 [hidden] {
@@ -232,6 +267,7 @@ nav button.selected {
 <main>
 
 <section id="home" class="page active">
+
   <h1>Dashboard</h1>
 
   <div class="grid">
@@ -248,7 +284,10 @@ nav button.selected {
 
   <div class="card">
     <h2>Training</h2>
-    <p class="muted">Record exercises and review your training history.</p>
+    <p class="muted">
+      Record exercises and review your training history.
+    </p>
+
     <button class="full" onclick="showPage('gym')">
       Log workout
     </button>
@@ -256,71 +295,111 @@ nav button.selected {
 
   <div class="card">
     <h2>Nutrition</h2>
-    <p class="muted">Look up food products and save meals.</p>
+    <p class="muted">
+      Search food products, view nutrition labels and save meals.
+    </p>
+
     <button class="full" onclick="showPage('nutrition')">
       Open food diary
     </button>
   </div>
+
 </section>
 
 <section id="gym" class="page">
+
   <h1>Workouts</h1>
 
   <div class="card">
+
     <h2>Log exercise</h2>
 
     <form id="workoutForm">
-      <label>Exercise</label>
+
+      <label for="exercise">Exercise</label>
       <input id="exercise" placeholder="Bench press" required>
 
       <div class="grid">
+
         <div>
-          <label>Sets</label>
+          <label for="sets">Sets</label>
           <input id="sets" type="number" min="1" required>
         </div>
+
         <div>
-          <label>Reps</label>
+          <label for="reps">Reps</label>
           <input id="reps" type="number" min="1" required>
         </div>
+
       </div>
 
-      <label>Weight (lbs)</label>
+      <label for="weight">Weight (lbs)</label>
       <input id="weight" type="number" min="0" step="any" required>
 
-      <label>Notes</label>
-      <textarea id="workoutNotes" placeholder="How did the exercise feel?"></textarea>
+      <label for="workoutNotes">Notes</label>
+      <textarea id="workoutNotes"
+        placeholder="How did the exercise feel?"></textarea>
 
-      <button class="full" type="submit">Save exercise</button>
+      <button class="full" type="submit">
+        Save exercise
+      </button>
+
     </form>
+
   </div>
 
   <div class="card">
     <h2>Workout history</h2>
     <div id="workoutHistory"></div>
   </div>
+
 </section>
 
 <section id="nutrition" class="page">
+
   <h1>Nutrition</h1>
 
   <div class="card">
+
     <h2>Find food</h2>
 
-    <button class="full" onclick="startScanner()">
+    <form id="searchForm">
+
+      <label for="foodSearch">Search by food or brand</label>
+
+      <input id="foodSearch"
+        placeholder="e.g. Greek yogurt"
+        required>
+
+      <button class="full" type="submit">
+        Search food
+      </button>
+
+    </form>
+
+    <p id="searchStatus" class="muted" role="status"></p>
+
+    <div id="searchResults"></div>
+
+    <button class="full secondary" onclick="startScanner()">
       Scan barcode
     </button>
 
     <div id="scannerArea" hidden>
+
       <div id="reader"></div>
+
       <button class="full secondary" onclick="stopScanner()">
         Close camera
       </button>
+
     </div>
 
-    <label>Or enter barcode manually</label>
+    <label for="barcode">Or enter barcode manually</label>
 
-    <input id="barcode" inputmode="numeric"
-           placeholder="Enter barcode number">
+    <input id="barcode"
+      inputmode="numeric"
+      placeholder="Enter barcode number">
 
     <button class="full secondary" onclick="lookupFood()">
       Find product
@@ -328,18 +407,17 @@ nav button.selected {
 
     <p id="foodStatus" class="muted" role="status"></p>
 
-    <div id="productResult" hidden>
-      <h2 id="productName"></h2>
-      <img id="productImage" alt="Food packaging" hidden>
-      <p id="productInfo"></p>
-    </div>
+    <div id="productResult"></div>
+
   </div>
 
   <div class="card">
+
     <h2>Log meal</h2>
 
     <form id="mealForm">
-      <label>Meal</label>
+
+      <label for="mealType">Meal</label>
 
       <select id="mealType">
         <option>Breakfast</option>
@@ -348,40 +426,53 @@ nav button.selected {
         <option>Snack</option>
       </select>
 
-      <label>Food name</label>
+      <label for="food">Food name</label>
+
       <input id="food" placeholder="Food or meal" required>
 
-      <label>Ingredients or notes</label>
+      <label for="mealNotes">Ingredients or notes</label>
+
       <textarea id="mealNotes"></textarea>
 
       <button class="full" type="submit">
         Save meal
       </button>
+
     </form>
+
   </div>
 
   <div class="card">
     <h2>Meal history</h2>
     <div id="mealHistory"></div>
   </div>
+
 </section>
 
 <section id="progress" class="page">
+
   <h1>Progress</h1>
 
   <div class="card">
+
     <h2>Exercise history</h2>
-    <label>Select exercise</label>
+
+    <label for="exerciseFilter">Select exercise</label>
+
     <select id="exerciseFilter" onchange="renderProgress()">
       <option value="">All exercises</option>
     </select>
+
     <div id="progressHistory"></div>
+
   </div>
+
 </section>
 
 </main>
 
 <nav>
+
   <button id="nav-home" class="selected" onclick="showPage('home')">
     <span class="nav-icon">⌂</span>
     Home
@@ -401,14 +492,26 @@ nav button.selected {
     <span class="nav-icon">▥</span>
     Progress
   </button>
+
 </nav>
 
 <script>
+
 const $ = id => document.getElementById(id);
+
+const FOOD_FIELDS = [
+  "product_name",
+  "brands",
+  "ingredients_text",
+  "allergens",
+  "image_front_small_url",
+  "nutriments"
+].join(",");
 
 function load(key) {
   try {
-    return JSON.parse(localStorage.getItem(key)) || [];
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
@@ -419,8 +522,13 @@ let meals = load("meals");
 
 let scanner = null;
 let scannerStarting = false;
+let closeRequested = false;
+
 let editWorkout = null;
 let editMeal = null;
+
+let searchVersion = 0;
+let lookupVersion = 0;
 
 $("today").textContent = new Date().toLocaleDateString(
   undefined,
@@ -441,25 +549,30 @@ function save() {
 }
 
 function showPage(id) {
-  document.querySelectorAll(".page").forEach(p => {
-    p.classList.remove("active");
+
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
   });
 
-  document.querySelectorAll("nav button").forEach(b => {
-    b.classList.remove("selected");
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.remove("selected");
   });
 
   $(id).classList.add("active");
   $("nav-" + id).classList.add("selected");
 
-  if (id !== "nutrition") stopScanner();
+  if (id !== "nutrition") {
+    stopScanner();
+  }
 
   window.scrollTo(0, 0);
+
   render();
 }
 
-$("workoutForm").onsubmit = function(e) {
-  e.preventDefault();
+$("workoutForm").onsubmit = function(event) {
+
+  event.preventDefault();
 
   const entry = {
     exercise: $("exercise").value.trim(),
@@ -481,13 +594,15 @@ $("workoutForm").onsubmit = function(e) {
   }
 
   editWorkout = null;
+
   save();
   this.reset();
   render();
 };
 
-$("mealForm").onsubmit = function(e) {
-  e.preventDefault();
+$("mealForm").onsubmit = function(event) {
+
+  event.preventDefault();
 
   const entry = {
     type: $("mealType").value,
@@ -507,46 +622,62 @@ $("mealForm").onsubmit = function(e) {
   }
 
   editMeal = null;
+
   save();
   this.reset();
   render();
 };
 
 function editEntry(type, index) {
+
   if (type === "workout") {
-    const w = workouts[index];
+
+    const workout = workouts[index];
+
     editWorkout = index;
 
-    $("exercise").value = w.exercise;
-    $("sets").value = w.sets;
-    $("reps").value = w.reps;
-    $("weight").value = w.weight;
-    $("workoutNotes").value = w.notes || "";
+    $("exercise").value = workout.exercise;
+    $("sets").value = workout.sets;
+    $("reps").value = workout.reps;
+    $("weight").value = workout.weight;
+    $("workoutNotes").value = workout.notes || "";
 
     showPage("gym");
+
   } else {
-    const m = meals[index];
+
+    const meal = meals[index];
+
     editMeal = index;
 
-    $("mealType").value = m.type;
-    $("food").value = m.food;
-    $("mealNotes").value = m.notes || "";
+    $("mealType").value = meal.type;
+    $("food").value = meal.food;
+    $("mealNotes").value = meal.notes || "";
 
     showPage("nutrition");
+
+    $("mealForm").scrollIntoView({
+      behavior: "smooth"
+    });
   }
 }
 
 function deleteEntry(type, index) {
+
   if (!confirm("Delete this entry?")) return;
 
   if (type === "workout") {
+
     workouts.splice(index, 1);
     editWorkout = null;
     $("workoutForm").reset();
+
   } else {
+
     meals.splice(index, 1);
     editMeal = null;
     $("mealForm").reset();
+
   }
 
   save();
@@ -554,7 +685,9 @@ function deleteEntry(type, index) {
 }
 
 function displayEntries(id, entries, formatter, type) {
+
   const container = $(id);
+
   container.replaceChildren();
 
   if (!entries.length) {
@@ -563,23 +696,28 @@ function displayEntries(id, entries, formatter, type) {
   }
 
   for (let i = entries.length - 1; i >= 0; i--) {
+
     const entry = document.createElement("div");
     entry.className = "entry";
 
     const description = document.createElement("div");
     description.textContent = formatter(entries[i]);
+
     entry.appendChild(description);
 
     if (type) {
+
       const actions = document.createElement("div");
       actions.className = "entry-actions";
 
       const edit = document.createElement("button");
+
       edit.textContent = "Edit";
       edit.className = "secondary";
       edit.onclick = () => editEntry(type, i);
 
       const remove = document.createElement("button");
+
       remove.textContent = "Delete";
       remove.className = "delete";
       remove.onclick = () => deleteEntry(type, i);
@@ -593,40 +731,53 @@ function displayEntries(id, entries, formatter, type) {
 }
 
 function renderProgress() {
+
   const selected = $("exerciseFilter").value;
 
-  const filtered = workouts.filter(w =>
-    !selected || w.exercise === selected
+  const filtered = workouts.filter(workout =>
+    !selected || workout.exercise === selected
   );
 
-  displayEntries("progressHistory", filtered, w =>
-    `${w.date} — ${w.exercise}: ${w.weight} lbs × ${w.reps} reps`
+  displayEntries(
+    "progressHistory",
+    filtered,
+    workout =>
+      `${workout.date} — ${workout.exercise}: ${workout.weight} lbs × ${workout.reps} reps`
   );
 }
 
 function render() {
+
   $("workoutCount").textContent = workouts.length;
 
   const exercises = [...new Set(
-    workouts.map(w => w.exercise)
+    workouts.map(workout => workout.exercise)
   )];
 
   $("exerciseCount").textContent = exercises.length;
 
-  displayEntries("workoutHistory", workouts, w =>
-    `${w.date} — ${w.exercise}: ${w.sets} sets × ${w.reps} reps, ${w.weight} lbs. ${w.notes || ""}`,
+  displayEntries(
+    "workoutHistory",
+    workouts,
+    workout =>
+      `${workout.date} — ${workout.exercise}: ${workout.sets} sets × ${workout.reps} reps, ${workout.weight} lbs. ${workout.notes || ""}`,
     "workout"
   );
 
-  displayEntries("mealHistory", meals, m =>
-    `${m.date} — ${m.type}: ${m.food}. ${m.notes || ""}`,
+  displayEntries(
+    "mealHistory",
+    meals,
+    meal =>
+      `${meal.date} — ${meal.type}: ${meal.food}. ${meal.notes || ""}`,
     "meal"
   );
 
   const filter = $("exerciseFilter");
   const previous = filter.value;
 
-  filter.replaceChildren(new Option("All exercises", ""));
+  filter.replaceChildren(
+    new Option("All exercises", "")
+  );
 
   exercises.forEach(name => {
     filter.add(new Option(name, name));
@@ -639,33 +790,281 @@ function render() {
   renderProgress();
 }
 
+function createProductCard(product) {
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const row = document.createElement("div");
+  row.className = "product-row";
+
+  if (product.image_front_small_url) {
+
+    try {
+
+      const url = new URL(product.image_front_small_url);
+
+      if (url.protocol === "https:") {
+
+        const image = document.createElement("img");
+
+        image.src = url.href;
+        image.alt = "Food packaging";
+        image.className = "product-image";
+        image.loading = "lazy";
+
+        row.appendChild(image);
+      }
+
+    } catch {}
+  }
+
+  const info = document.createElement("div");
+
+  const name = document.createElement("h3");
+  name.textContent = product.product_name || "Unknown product";
+
+  const brand = document.createElement("p");
+  brand.className = "muted";
+  brand.textContent = product.brands || "";
+
+  info.append(name, brand);
+  row.appendChild(info);
+  card.appendChild(row);
+
+  const details = document.createElement("details");
+
+  const summary = document.createElement("summary");
+  summary.textContent = "View nutrition label";
+
+  details.appendChild(summary);
+
+  const description = document.createElement("p");
+  description.className = "muted";
+  description.textContent =
+    "Database values per 100 g. Check the actual package for serving information.";
+
+  details.appendChild(description);
+
+  const nutrients = [
+    ["Energy", "energy-kcal", "kcal"],
+    ["Protein", "proteins", "g"],
+    ["Carbohydrates", "carbohydrates", "g"],
+    ["Total sugars", "sugars", "g"],
+    ["Added sugars", "added-sugars", "g"],
+    ["Dietary fiber", "fiber", "g"],
+    ["Total fat", "fat", "g"],
+    ["Saturated fat", "saturated-fat", "g"],
+    ["Trans fat", "trans-fat", "g"],
+    ["Sodium", "sodium", "g"],
+    ["Cholesterol", "cholesterol", "g"],
+    ["Calcium", "calcium", "g"],
+    ["Iron", "iron", "g"],
+    ["Potassium", "potassium", "g"],
+    ["Vitamin C", "vitamin-c", "g"],
+    ["Vitamin D", "vitamin-d", "g"]
+  ];
+
+  const data = product.nutriments || {};
+
+  nutrients.forEach(([label, key, unit]) => {
+
+    const raw = data[key + "_100g"];
+
+    const nutrientRow = document.createElement("div");
+    nutrientRow.className = "nutrition-row";
+
+    const title = document.createElement("span");
+    title.textContent = label;
+
+    const value = document.createElement("span");
+
+    if (raw === undefined || raw === null ||
+        raw === "" || !Number.isFinite(Number(raw))) {
+
+      value.textContent = "Unavailable";
+
+    } else {
+
+      let amount = Number(raw);
+      let displayUnit = unit;
+
+      if (["sodium", "cholesterol", "calcium",
+           "iron", "potassium", "vitamin-c"].includes(key)) {
+
+        amount *= 1000;
+        displayUnit = "mg";
+
+      } else if (key === "vitamin-d") {
+
+        amount *= 1000000;
+        displayUnit = "µg";
+
+      }
+
+      value.textContent =
+        `${Number(amount.toFixed(3))} ${displayUnit}`;
+    }
+
+    nutrientRow.append(title, value);
+    details.appendChild(nutrientRow);
+
+  });
+
+  const ingredients = document.createElement("p");
+
+  ingredients.textContent = product.ingredients_text
+    ? "Ingredients: " + product.ingredients_text
+    : "Ingredients unavailable.";
+
+  details.appendChild(ingredients);
+
+  const allergens = document.createElement("p");
+
+  allergens.textContent = product.allergens
+    ? "Listed allergens: " + product.allergens
+    : "Allergen information unavailable.";
+
+  details.appendChild(allergens);
+
+  card.appendChild(details);
+
+  const source = document.createElement("p");
+  source.className = "muted";
+  source.textContent = "Source: Open Food Facts";
+
+  card.appendChild(source);
+
+  const add = document.createElement("button");
+
+  add.className = "full";
+  add.textContent = "Select food";
+
+  add.onclick = () => {
+
+    editMeal = null;
+
+    $("food").value = product.product_name || "";
+
+    $("mealNotes").value =
+      product.ingredients_text || "";
+
+    $("mealForm").scrollIntoView({
+      behavior: "smooth"
+    });
+
+  };
+
+  card.appendChild(add);
+
+  return card;
+}
+
+$("searchForm").onsubmit = function(event) {
+
+  event.preventDefault();
+  searchFood();
+
+};
+
+async function searchFood() {
+
+  const query = $("foodSearch").value.trim();
+
+  if (!query) return;
+
+  const version = ++searchVersion;
+
+  $("searchResults").replaceChildren();
+  $("searchStatus").textContent = "Searching...";
+
+  try {
+
+    const params = new URLSearchParams({
+      search_terms: query,
+      search_simple: "1",
+      action: "process",
+      json: "1",
+      page_size: "10",
+      fields: FOOD_FIELDS
+    });
+
+    const response = await fetch(
+      "https://world.openfoodfacts.org/cgi/search.pl?" +
+      params.toString()
+    );
+
+    if (!response.ok) {
+      throw new Error("Search failed");
+    }
+
+    const data = await response.json();
+
+    if (version !== searchVersion) return;
+
+    const products = (data.products || []).filter(
+      product => product.product_name
+    );
+
+    $("searchStatus").textContent = products.length
+      ? "Select a matching product."
+      : "No matching foods found. Try a shorter search.";
+
+    products.forEach(product => {
+
+      $("searchResults").appendChild(
+        createProductCard(product)
+      );
+
+    });
+
+  } catch {
+
+    if (version !== searchVersion) return;
+
+    $("searchStatus").textContent =
+      "Search unavailable. Try again later or enter the food manually.";
+
+  }
+}
+
 async function startScanner() {
+
   if (scanner || scannerStarting) return;
 
   if (typeof Html5Qrcode === "undefined") {
+
     $("foodStatus").textContent =
       "Scanner unavailable. Enter the barcode manually.";
+
     return;
   }
 
   scannerStarting = true;
+  closeRequested = false;
+
   $("scannerArea").hidden = false;
   $("foodStatus").textContent = "Starting camera...";
 
   try {
+
     scanner = new Html5Qrcode("reader", {
+
       formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
         Html5QrcodeSupportedFormats.EAN_8,
         Html5QrcodeSupportedFormats.UPC_A,
         Html5QrcodeSupportedFormats.UPC_E
       ]
+
     });
 
     let detected = false;
 
     await scanner.start(
+
       { facingMode: "environment" },
+
       {
         fps: 10,
         qrbox: (width, height) => ({
@@ -673,45 +1072,70 @@ async function startScanner() {
           height: Math.floor(height * 0.4)
         })
       },
+
       async decodedText => {
-        if (detected) return;
+
+        if (detected || closeRequested) return;
+
         detected = true;
 
         $("barcode").value = decodedText;
+
         await stopScanner();
         await lookupFood();
+
       },
+
       () => {}
+
     );
 
-    $("foodStatus").textContent = "Point camera at the barcode.";
+    scannerStarting = false;
 
-    if (!$("nutrition").classList.contains("active")) {
-      scannerStarting = false;
+    if (closeRequested ||
+        !$("nutrition").classList.contains("active")) {
+
       await stopScanner();
+
+    } else if (!detected) {
+
+      $("foodStatus").textContent =
+        "Point your camera at the barcode.";
+
     }
 
-  } catch (error) {
+  } catch {
+
     if (scanner) {
       try { scanner.clear(); } catch {}
     }
 
     scanner = null;
+
     $("scannerArea").hidden = true;
+
     $("foodStatus").textContent =
       "Camera unavailable. Check permissions or enter the barcode manually.";
+
   } finally {
+
     scannerStarting = false;
+
   }
 }
 
 async function stopScanner() {
+
+  closeRequested = true;
+
   if (scannerStarting) return;
 
   const current = scanner;
+
   scanner = null;
 
   if (current) {
+
     try {
       await current.stop();
     } catch {}
@@ -719,82 +1143,75 @@ async function stopScanner() {
     try {
       current.clear();
     } catch {}
+
   }
 
   $("scannerArea").hidden = true;
 }
 
 async function lookupFood() {
+
   const barcode = $("barcode").value.trim();
 
   if (!/^\d{8,14}$/.test(barcode)) {
-    $("foodStatus").textContent = "Enter a valid barcode.";
+
+    $("foodStatus").textContent =
+      "Enter a valid barcode.";
+
     return;
   }
 
-  $("productResult").hidden = true;
-  $("foodStatus").textContent = "Searching food database...";
+  const version = ++lookupVersion;
+
+  $("productResult").replaceChildren();
+
+  $("foodStatus").textContent =
+    "Searching food database...";
 
   try {
+
     const response = await fetch(
       "https://world.openfoodfacts.org/api/v2/product/" +
       encodeURIComponent(barcode) +
-      ".json?fields=product_name,brands,image_front_small_url,ingredients_text,allergens"
+      ".json?fields=" +
+      encodeURIComponent(FOOD_FIELDS)
     );
 
-    if (!response.ok) throw new Error("Lookup failed");
+    if (!response.ok) {
+      throw new Error("Lookup failed");
+    }
 
     const data = await response.json();
 
+    if (version !== lookupVersion) return;
+
     if (data.status !== 1 || !data.product) {
+
       $("foodStatus").textContent =
         "Product not found. You can enter it manually.";
+
       return;
     }
 
-    const product = data.product;
-    const name = product.product_name || "Unknown product";
+    $("productResult").appendChild(
+      createProductCard(data.product)
+    );
 
-    $("productName").textContent = name;
-    $("food").value = name;
-
-    const details = [
-      product.brands ? "Brand: " + product.brands : "",
-      product.ingredients_text
-        ? "Ingredients: " + product.ingredients_text : "",
-      product.allergens
-        ? "Listed allergens: " + product.allergens : ""
-    ].filter(Boolean).join("\n");
-
-    $("productInfo").textContent = details ||
-      "Additional product information unavailable.";
-
-    $("productInfo").style.whiteSpace = "pre-line";
-
-    $("productImage").hidden = true;
-
-    if (product.image_front_small_url) {
-      try {
-        const url = new URL(product.image_front_small_url);
-
-        if (url.protocol === "https:") {
-          $("productImage").src = url.href;
-          $("productImage").hidden = false;
-        }
-      } catch {}
-    }
-
-    $("productResult").hidden = false;
     $("foodStatus").textContent =
-      "Product found via Open Food Facts. Check the packaging to confirm details.";
+      "Product found. Check the packaging to confirm details.";
 
   } catch {
+
+    if (version !== lookupVersion) return;
+
     $("foodStatus").textContent =
-      "Food lookup failed. Try again or enter the food manually.";
+      "Product lookup failed. Try again or enter the food manually.";
+
   }
 }
 
 render();
+
 </script>
 
 </body>
