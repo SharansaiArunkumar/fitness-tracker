@@ -4,11 +4,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101114">
+<meta name="theme-color" content="#111914">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>FitTrack</title>
 
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="./fittrack-config.js"></script>
 
 <style>
 * {
@@ -16,11 +17,11 @@
 }
 
 :root {
-  --bg: #101114;
-  --card: #1b1d23;
-  --border: #2c2f38;
-  --accent: #818cf8;
-  --muted: #9296a3;
+  --bg: #111914;
+  --card: #1b2821;
+  --border: #33433a;
+  --accent: #c1ef9d;
+  --muted: #bac9bf;
   --text: #f5f5f7;
 }
 
@@ -32,7 +33,7 @@ body {
 }
 
 header {
-  max-width: 500px;
+  max-width: 760px;
   margin: auto;
   padding: 24px 20px 10px;
 }
@@ -45,7 +46,7 @@ header {
 }
 
 main {
-  max-width: 500px;
+  max-width: 760px;
   margin: auto;
   padding: 12px 16px 120px;
 }
@@ -93,7 +94,7 @@ button {
   font-weight: 600;
   cursor: pointer;
   background: var(--accent);
-  color: #101114;
+  color: #111914;
   min-height: 44px;
 }
 
@@ -103,13 +104,13 @@ button {
 }
 
 .secondary {
-  background: #292c35;
+  background: #2d4035;
   color: white;
 }
 
 input, select, textarea {
   width: 100%;
-  background: #121318;
+  background: #121d17;
   border: 1px solid var(--border);
   color: white;
   border-radius: 12px;
@@ -148,9 +149,9 @@ nav {
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  max-width: 500px;
+  max-width: 760px;
   display: flex;
-  background: #191b20;
+  background: #19251e;
   border-top: 1px solid var(--border);
   padding: 8px 4px;
   padding-bottom: calc(8px + env(safe-area-inset-bottom));
@@ -212,7 +213,7 @@ nav button.selected {
   width: 80px;
   height: 80px;
   object-fit: contain;
-  background: #121318;
+  background: #121d17;
   border-radius: 10px;
 }
 
@@ -254,6 +255,23 @@ summary {
 [hidden] {
   display: none !important;
 }
+
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h1 { font-size: clamp(32px, 7vw, 48px); line-height: 1.05; margin: 12px 0 24px; }
+nav { box-shadow: 0 -12px 36px #07120966; }
+nav button.selected { background: #2a3d2c; }
+.entry-actions { flex-wrap: wrap; }
+.entry-actions button { min-height: 44px; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#searchResults .card, #productResult .card, #favoriteFoods .card { background: var(--bg); margin-top: 12px; }
+.dashboard-actions { display: grid; gap: 0 14px; }
+@media (min-width: 620px) {
+  .dashboard-actions { grid-template-columns: 1fr 1fr; }
+}
 </style>
 </head>
 
@@ -282,6 +300,7 @@ summary {
     </div>
   </div>
 
+  <div class="dashboard-actions">
   <div class="card">
     <h2>Training</h2>
     <p class="muted">
@@ -304,6 +323,7 @@ summary {
     </button>
   </div>
 
+  </div>
 </section>
 
 <section id="gym" class="page">
@@ -365,10 +385,11 @@ summary {
 
     <form id="searchForm">
 
-      <label for="foodSearch">Search by food or brand</label>
+      <label for="foodSearch">Describe a food, brand, or restaurant order</label>
 
       <input id="foodSearch"
-        placeholder="e.g. Greek yogurt"
+        placeholder="I had a medium Baja Blast from Taco Bell"
+        maxlength="240"
         required>
 
       <button class="full" type="submit">
@@ -402,7 +423,7 @@ summary {
       placeholder="Enter barcode number">
 
     <button class="full secondary" onclick="lookupFood()">
-      Find product
+      Look up barcode
     </button>
 
     <p id="foodStatus" class="muted" role="status"></p>
@@ -443,6 +464,11 @@ summary {
   </div>
 
   <div class="card">
+    <h2>Favorites</h2>
+    <div id="favoriteFoods"></div>
+  </div>
+
+  <div class="card">
     <h2>Meal history</h2>
     <div id="mealHistory"></div>
   </div>
@@ -471,25 +497,25 @@ summary {
 
 </main>
 
-<nav>
+<nav aria-label="Main navigation">
 
-  <button id="nav-home" class="selected" onclick="showPage('home')">
-    <span class="nav-icon">⌂</span>
+  <button id="nav-home" class="selected" aria-current="page" onclick="showPage('home')">
+    <span aria-hidden="true" class="nav-icon">⌂</span>
     Home
   </button>
 
   <button id="nav-gym" onclick="showPage('gym')">
-    <span class="nav-icon">🏋</span>
+    <span aria-hidden="true" class="nav-icon">🏋</span>
     Workouts
   </button>
 
   <button id="nav-nutrition" onclick="showPage('nutrition')">
-    <span class="nav-icon">🍴</span>
+    <span aria-hidden="true" class="nav-icon">🍴</span>
     Nutrition
   </button>
 
   <button id="nav-progress" onclick="showPage('progress')">
-    <span class="nav-icon">▥</span>
+    <span aria-hidden="true" class="nav-icon">▥</span>
     Progress
   </button>
 
@@ -499,14 +525,19 @@ summary {
 
 const $ = id => document.getElementById(id);
 
-const FOOD_FIELDS = [
-  "product_name",
-  "brands",
-  "ingredients_text",
-  "allergens",
-  "image_front_small_url",
-  "nutriments"
-].join(",");
+async function api(path, options) {
+  const base = window.FITTRACK_WORKER_URL;
+  if (!base) throw new Error("Food lookup needs the Worker URL. Manual logging is available.");
+  const url = new URL(path, base);
+  if (url.protocol !== "https:" && url.hostname !== "localhost") {
+    throw new Error("Food lookup requires an HTTPS Worker URL.");
+  }
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(20000) });
+  const result = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(result?.error || "Food lookup is unavailable.");
+  if (!result) throw new Error("The food lookup Worker returned an unexpected response.");
+  return result;
+}
 
 function load(key) {
   try {
@@ -519,10 +550,13 @@ function load(key) {
 
 let workouts = load("workouts");
 let meals = load("meals");
+let favorites = load("fittrack-favorites");
+let selectedProduct = null;
 
 let scanner = null;
 let scannerStarting = false;
 let closeRequested = false;
+let scannerStopping = false;
 
 let editWorkout = null;
 let editMeal = null;
@@ -539,12 +573,13 @@ $("today").textContent = new Date().toLocaleDateString(
   }
 );
 
-function save() {
+function save(key, entries) {
   try {
-    localStorage.setItem("workouts", JSON.stringify(workouts));
-    localStorage.setItem("meals", JSON.stringify(meals));
+    localStorage.setItem(key, JSON.stringify(entries));
+    return true;
   } catch {
     alert("Your browser could not save the entries.");
+    return false;
   }
 }
 
@@ -556,10 +591,12 @@ function showPage(id) {
 
   document.querySelectorAll("nav button").forEach(button => {
     button.classList.remove("selected");
+    button.removeAttribute("aria-current");
   });
 
   $(id).classList.add("active");
   $("nav-" + id).classList.add("selected");
+  $("nav-" + id).setAttribute("aria-current", "page");
 
   if (id !== "nutrition") {
     stopScanner();
@@ -587,15 +624,15 @@ $("workoutForm").onsubmit = function(event) {
 
   if (!entry.exercise) return;
 
+  const updated = [...workouts];
   if (editWorkout === null) {
-    workouts.push(entry);
+    updated.push(entry);
   } else {
-    workouts[editWorkout] = entry;
+    updated[editWorkout] = { ...updated[editWorkout], ...entry };
   }
-
+  if (!save("workouts", updated)) return;
+  workouts = updated;
   editWorkout = null;
-
-  save();
   this.reset();
   render();
 };
@@ -608,6 +645,7 @@ $("mealForm").onsubmit = function(event) {
     type: $("mealType").value,
     food: $("food").value.trim(),
     notes: $("mealNotes").value,
+    product: selectedProduct,
     date: editMeal === null
       ? new Date().toLocaleDateString()
       : meals[editMeal].date
@@ -615,15 +653,16 @@ $("mealForm").onsubmit = function(event) {
 
   if (!entry.food) return;
 
+  const updated = [...meals];
   if (editMeal === null) {
-    meals.push(entry);
+    updated.push(entry);
   } else {
-    meals[editMeal] = entry;
+    updated[editMeal] = { ...updated[editMeal], ...entry };
   }
-
+  if (!save("meals", updated)) return;
+  meals = updated;
   editMeal = null;
-
-  save();
+  selectedProduct = null;
   this.reset();
   render();
 };
@@ -649,6 +688,7 @@ function editEntry(type, index) {
     const meal = meals[index];
 
     editMeal = index;
+    selectedProduct = meal.product || null;
 
     $("mealType").value = meal.type;
     $("food").value = meal.food;
@@ -668,21 +708,27 @@ function deleteEntry(type, index) {
 
   if (type === "workout") {
 
-    workouts.splice(index, 1);
+    const updated = workouts.filter((_, position) => position !== index);
+    if (!save("workouts", updated)) return;
+    workouts = updated;
     editWorkout = null;
     $("workoutForm").reset();
 
   } else {
 
-    meals.splice(index, 1);
+    const updated = meals.filter((_, position) => position !== index);
+    if (!save("meals", updated)) return;
+    meals = updated;
+    selectedProduct = null;
     editMeal = null;
     $("mealForm").reset();
 
   }
 
-  save();
   render();
 }
+
+$("food").addEventListener("input", () => { selectedProduct = null; });
 
 function displayEntries(id, entries, formatter, type) {
 
@@ -704,6 +750,10 @@ function displayEntries(id, entries, formatter, type) {
     description.textContent = formatter(entries[i]);
 
     entry.appendChild(description);
+    if (type === "meal" && entries[i].product) {
+      const label = createProductCard(entries[i].product, false);
+      entry.appendChild(label);
+    }
 
     if (type) {
 
@@ -788,9 +838,37 @@ function render() {
   }
 
   renderProgress();
+  renderFavorites();
 }
 
-function createProductCard(product) {
+function productId(product) {
+  return product.source_url + "|" + (product.code || product.product_name);
+}
+
+function renderFavorites() {
+  const container = $("favoriteFoods");
+  container.replaceChildren(...favorites.map(product => createProductCard(product)));
+  if (!favorites.length) container.textContent = "Save foods from your search results.";
+}
+
+function addSource(parent, url, title) {
+  if (!url) return;
+  try {
+    const linkUrl = new URL(url);
+    if (linkUrl.protocol !== "https:") return;
+    const link = document.createElement("a");
+    link.href = linkUrl.href;
+    link.textContent = title;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    const line = document.createElement("p");
+    line.className = "muted";
+    line.append(link);
+    parent.append(line);
+  } catch {}
+}
+
+function createProductCard(product, actions = true) {
 
   const card = document.createElement("div");
   card.className = "card";
@@ -841,8 +919,13 @@ function createProductCard(product) {
 
   const description = document.createElement("p");
   description.className = "muted";
-  description.textContent =
-    "Database values per 100 g. Check the actual package for serving information.";
+  const serving = Boolean(product.nutrition_basis || product.nutrition_data_per === "serving");
+  const suffix = serving ? "_serving" : "_100g";
+  description.textContent = product.nutrition_basis || (product.brands === "Taco Bell"
+    ? "See the restaurant source for the selected item and size."
+    : serving
+      ? "Per serving" + (product.serving_size ? " · " + product.serving_size : "")
+      : "Database values per 100 g or 100 mL. Check the package for its serving size.");
 
   details.appendChild(description);
 
@@ -879,33 +962,16 @@ function createProductCard(product) {
 
     const value = document.createElement("span");
 
-    if (raw === undefined || raw === null ||
-        raw === "" || !Number.isFinite(Number(raw))) {
-
-      value.textContent = "Unavailable";
-
-    } else {
-
-      let amount = Number(raw);
-      let displayUnit = unit;
-
-      if (["sodium", "cholesterol", "calcium",
-           "iron", "potassium", "vitamin-c"].includes(key)) {
-
-        amount *= 1000;
-        displayUnit = "mg";
-
-      } else if (key === "vitamin-d") {
-
-        amount *= 1000000;
-        displayUnit = "µg";
-
-      }
-
-      value.textContent =
-        `${Number(amount.toFixed(3))} ${displayUnit}`;
+    let amount = Number(raw);
+    let displayUnit = unit;
+    if (["sodium", "cholesterol", "calcium", "iron", "potassium", "vitamin-c"].includes(key)) {
+      amount *= 1000;
+      displayUnit = "mg";
+    } else if (key === "vitamin-d") {
+      amount *= 1000000;
+      displayUnit = "µg";
     }
-
+    value.textContent = `${Number(amount.toFixed(3))} ${displayUnit}`;
     nutrientRow.append(title, value);
     details.appendChild(nutrientRow);
 
@@ -929,34 +995,40 @@ function createProductCard(product) {
 
   card.appendChild(details);
 
-  const source = document.createElement("p");
-  source.className = "muted";
-  source.textContent = "Source: Open Food Facts";
+  addSource(details, product.image_nutrition_url, "View uploaded package label");
+  addSource(details, product.ingredients_url, "Restaurant ingredient and allergen information");
+  addSource(details, product.nutrition_url, "Restaurant nutrition information");
+  addSource(card, product.source_url, product.source || "Product source");
 
-  card.appendChild(source);
-
+  if (!actions) return card;
   const add = document.createElement("button");
-
   add.className = "full";
-  add.textContent = "Select food";
-
+  add.textContent = "Use in meal diary";
   add.onclick = () => {
-
-    editMeal = null;
-
+    selectedProduct = product;
     $("food").value = product.product_name || "";
-
-    $("mealNotes").value =
-      product.ingredients_text || "";
-
-    $("mealForm").scrollIntoView({
-      behavior: "smooth"
-    });
-
+    $("food").focus({ preventScroll: true });
+    $("mealForm").scrollIntoView({ behavior: "smooth" });
   };
-
-  card.appendChild(add);
-
+  const favorite = document.createElement("button");
+  favorite.className = "full secondary";
+  const updateFavorite = () => {
+    const saved = favorites.some(item => productId(item) === productId(product));
+    favorite.textContent = saved ? "Remove favorite" : "Save favorite";
+    favorite.setAttribute("aria-pressed", String(saved));
+  };
+  updateFavorite();
+  favorite.onclick = () => {
+    const saved = favorites.some(item => productId(item) === productId(product));
+    const updated = saved ? favorites.filter(item => productId(item) !== productId(product)) : [...favorites, product];
+    if (!save("fittrack-favorites", updated)) return;
+    favorites = updated;
+    document.querySelectorAll("[data-favorite]").forEach(button => button.refreshFavorite());
+    renderFavorites();
+  };
+  favorite.dataset.favorite = "";
+  favorite.refreshFavorite = updateFavorite;
+  card.append(add, favorite);
   return card;
 }
 
@@ -980,57 +1052,31 @@ async function searchFood() {
 
   try {
 
-    const params = new URLSearchParams({
-      search_terms: query,
-      search_simple: "1",
-      action: "process",
-      json: "1",
-      page_size: "10",
-      fields: FOOD_FIELDS
+    const data = await api("/identify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query })
     });
-
-    const response = await fetch(
-      "https://world.openfoodfacts.org/cgi/search.pl?" +
-      params.toString()
-    );
-
-    if (!response.ok) {
-      throw new Error("Search failed");
+    if (version !== searchVersion) return;
+    if (!Array.isArray(data.products)) throw new Error("Deploy the FitTrack lookup Worker to enable search.");
+    $("searchStatus").textContent = data.products.length
+      ? (data.corrected ? `Showing results for “${data.query}”.` : "Select a matching food.")
+      : data.restaurant
+        ? `No verified menu match for “${data.query}”. You can log the item manually.`
+        : "No matching foods found. Try a shorter search.";
+    $("searchResults").replaceChildren(...data.products.map(product => createProductCard(product)));
+  } catch (error) {
+    if (version === searchVersion) {
+      $("searchStatus").textContent = error instanceof TypeError || error.name === "TimeoutError"
+        ? "Food lookup could not connect. Try again or enter the food manually."
+        : error.message;
     }
-
-    const data = await response.json();
-
-    if (version !== searchVersion) return;
-
-    const products = (data.products || []).filter(
-      product => product.product_name
-    );
-
-    $("searchStatus").textContent = products.length
-      ? "Select a matching product."
-      : "No matching foods found. Try a shorter search.";
-
-    products.forEach(product => {
-
-      $("searchResults").appendChild(
-        createProductCard(product)
-      );
-
-    });
-
-  } catch {
-
-    if (version !== searchVersion) return;
-
-    $("searchStatus").textContent =
-      "Search unavailable. Try again later or enter the food manually.";
-
   }
 }
 
 async function startScanner() {
 
-  if (scanner || scannerStarting) return;
+  if (scanner || scannerStarting || scannerStopping) return;
 
   if (typeof Html5Qrcode === "undefined") {
 
@@ -1060,11 +1106,8 @@ async function startScanner() {
     });
 
     let detected = false;
-
     await scanner.start(
-
       { facingMode: "environment" },
-
       {
         fps: 10,
         qrbox: (width, height) => ({
@@ -1072,20 +1115,12 @@ async function startScanner() {
           height: Math.floor(height * 0.4)
         })
       },
-
-      async decodedText => {
-
-        if (detected || closeRequested) return;
-
+      decodedText => {
+        if (detected || closeRequested || !/^\d{8,14}$/.test(decodedText)) return;
         detected = true;
-
         $("barcode").value = decodedText;
-
-        await stopScanner();
-        await lookupFood();
-
+        if (!scannerStarting) void finishScan();
       },
-
       () => {}
 
     );
@@ -1097,7 +1132,9 @@ async function startScanner() {
 
       await stopScanner();
 
-    } else if (!detected) {
+    } else if (detected) {
+      await finishScan();
+    } else {
 
       $("foodStatus").textContent =
         "Point your camera at the barcode.";
@@ -1124,11 +1161,17 @@ async function startScanner() {
   }
 }
 
+async function finishScan() {
+  await stopScanner();
+  if ($("nutrition").classList.contains("active")) await lookupFood();
+}
+
 async function stopScanner() {
 
   closeRequested = true;
 
-  if (scannerStarting) return;
+  if (scannerStarting || scannerStopping) return;
+  scannerStopping = true;
 
   const current = scanner;
 
@@ -1146,6 +1189,7 @@ async function stopScanner() {
 
   }
 
+  scannerStopping = false;
   $("scannerArea").hidden = true;
 }
 
@@ -1153,62 +1197,31 @@ async function lookupFood() {
 
   const barcode = $("barcode").value.trim();
 
-  if (!/^\d{8,14}$/.test(barcode)) {
-
-    $("foodStatus").textContent =
-      "Enter a valid barcode.";
-
+  const version = ++lookupVersion;
+  $("productResult").replaceChildren();
+  if (!/^(?:\d{8}|\d{12,14})$/.test(barcode)) {
+    $("foodStatus").textContent = "Enter an 8-, 12-, 13-, or 14-digit barcode.";
     return;
   }
-
-  const version = ++lookupVersion;
-
-  $("productResult").replaceChildren();
-
-  $("foodStatus").textContent =
-    "Searching food database...";
-
+  $("foodStatus").textContent = "Looking up barcode…";
   try {
-
-    const response = await fetch(
-      "https://world.openfoodfacts.org/api/v2/product/" +
-      encodeURIComponent(barcode) +
-      ".json?fields=" +
-      encodeURIComponent(FOOD_FIELDS)
-    );
-
-    if (!response.ok) {
-      throw new Error("Lookup failed");
-    }
-
-    const data = await response.json();
-
+    const data = await api("/barcode/" + barcode);
     if (version !== lookupVersion) return;
-
-    if (data.status !== 1 || !data.product) {
-
-      $("foodStatus").textContent =
-        "Product not found. You can enter it manually.";
-
-      return;
+    if (!data.product) throw new Error("Deploy the FitTrack lookup Worker to enable barcode lookup.");
+    $("productResult").replaceChildren(createProductCard(data.product));
+    $("foodStatus").textContent = "Product found. Check the packaging to confirm the label.";
+  } catch (error) {
+    if (version === lookupVersion) {
+      $("foodStatus").textContent = error instanceof TypeError || error.name === "TimeoutError"
+        ? "Barcode lookup could not connect. Try again or enter the food manually."
+        : error.message;
     }
-
-    $("productResult").appendChild(
-      createProductCard(data.product)
-    );
-
-    $("foodStatus").textContent =
-      "Product found. Check the packaging to confirm details.";
-
-  } catch {
-
-    if (version !== lookupVersion) return;
-
-    $("foodStatus").textContent =
-      "Product lookup failed. Try again or enter the food manually.";
-
   }
 }
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && (scanner || scannerStarting)) void stopScanner();
+});
 
 render();
 
@@ -1216,3 +1229,4 @@ render();
 
 </body>
 </html>
+

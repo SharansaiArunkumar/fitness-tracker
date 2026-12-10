@@ -1,0 +1,15 @@
+name = "fittrack-api"
+main = "worker.js"
+compatibility_date = "2026-12-10"
+
+[vars]
+ALLOWED_ORIGIN = "https://sharansaiarunkumar.github.io"
+ENABLE_AI = "false"
+
+[[ratelimits]]
+name = "LOOKUP_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 8
+period = 60
